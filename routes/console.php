@@ -35,7 +35,8 @@ Artisan::command('viantryp:lifecycle-notifications', function () {
 
             if (!$alreadyNotified) {
                 $days = max(1, (int) ceil(now()->floatDiffInDays($user->trial_ends_at, false)));
-                $user->notify(new TrialExpiringNotification($user, $days));
+                $planDisplayName = $user->plan_display_name !== 'Básico' ? $user->plan_display_name : 'Viajero Pro';
+                $user->notify(new TrialExpiringNotification($user, $days, $planDisplayName));
                 $expiringSent++;
             }
         } catch (\Throwable $e) {
@@ -54,6 +55,11 @@ Artisan::command('viantryp:lifecycle-notifications', function () {
                 continue;
             }
 
+            $expiredPlanName = match (mb_strtolower($user->plan ?? '')) {
+                User::PLAN_COLABORATIVO, User::PLAN_CORPORATIVO, 'negocios' => 'Negocios',
+                default => 'Viajero Pro',
+            };
+
             if ($user->plan !== User::PLAN_BASICO) {
                 $user->update(['plan' => User::PLAN_BASICO]);
             }
@@ -63,7 +69,7 @@ Artisan::command('viantryp:lifecycle-notifications', function () {
                 ->exists();
 
             if (!$alreadyNotified) {
-                $user->notify(new TrialExpiredNotification($user));
+                $user->notify(new TrialExpiredNotification($user, $expiredPlanName));
                 $expiredSent++;
             }
         } catch (\Throwable $e) {

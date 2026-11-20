@@ -11,10 +11,12 @@ class TrialExpiredNotification extends Notification
     use Queueable;
 
     protected $user;
+    protected string $planName;
 
-    public function __construct($user)
+    public function __construct($user, string $planName = 'Viajero Pro')
     {
         $this->user = $user;
+        $this->planName = $planName;
     }
 
     public function via(object $notifiable): array
@@ -25,10 +27,11 @@ class TrialExpiredNotification extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('Tu prueba gratuita del Plan Viajero Pro ha finalizado — Viantryp')
+            ->subject("Tu prueba gratuita del Plan {$this->planName} ha finalizado — Viantryp")
             ->view('emails.trial-expired', [
                 'name' => $this->user->name,
                 'user_email' => $this->user->email,
+                'plan_name' => $this->planName,
             ]);
     }
 
@@ -39,7 +42,7 @@ class TrialExpiredNotification extends Notification
             'icon' => 'fa-clock',
             'invite_url' => route('profile.index') . '?tab=subscription',
             'action_type' => 'upgrade_modal',
-            'message' => 'Tu prueba gratuita del Plan Viajero Pro ha finalizado. Tus viajes siguen seguros en el Plan Básico.',
+            'message' => "Tu prueba gratuita del Plan {$this->planName} ha finalizado. Tus viajes siguen seguros en el Plan Básico.",
         ];
     }
 }

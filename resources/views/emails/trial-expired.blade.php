@@ -70,7 +70,7 @@
       <span class="badge">Actualización de tu Cuenta</span>
       <h1 class="greeting">Hola, {{ $name }}: tu periodo de prueba gratuita ha finalizado</h1>
       <p class="intro">
-        Tu mes de prueba del <strong>Plan Viajero Pro</strong> ha concluido y tu cuenta ahora se encuentra en el <strong>Plan Básico gratuito ($0/mes)</strong>.
+        Tu periodo de prueba del <strong>Plan {{ $plan_name ?? 'Viajero Pro' }}</strong> ha concluido y tu cuenta ahora se encuentra en el <strong>Plan Básico gratuito ($0/mes)</strong>.
       </p>
     </div>
 

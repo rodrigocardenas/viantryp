@@ -209,11 +209,15 @@ class TripController extends Controller
     /**
      * Show the form for editing the specified trip
      */
-    public function edit(Trip $trip): View
+    public function edit(Trip $trip): View|\Illuminate\Http\RedirectResponse
     {
         // Ensure the trip belongs to the authenticated user or has edit permission
         if (!$trip->canEdit(Auth::id())) {
             abort(403, 'No tienes permiso para editar este viaje.');
+        }
+
+        if ($trip->isLockedByPlan()) {
+            return redirect()->route('trips.index', ['locked_trip' => 1]);
         }
 
         $isFirstTrip = Trip::where('user_id', Auth::id())->count() <= 1;
@@ -293,6 +297,15 @@ class TripController extends Controller
             ], 403);
         }
 
+        if ($trip->isLockedByPlan()) {
+            return response()->json([
+                'success' => false,
+                'error_code' => 'LIMIT_REACHED',
+                'limit_type' => 'trip_locked',
+                'message' => 'Este itinerario está bloqueado en tu Plan Básico (solo tu último itinerario creado está activo para edición). Mejora tu plan para desbloquear todos tus viajes.'
+            ], 403);
+        }
+
         $userStatuses = Auth::user()->getCustomStatuses();
         $validKeys = implode(',', array_keys($userStatuses));
 
@@ -358,6 +371,15 @@ class TripController extends Controller
             ], 403);
         }
 
+        if ($trip->isLockedByPlan()) {
+            return response()->json([
+                'success' => false,
+                'error_code' => 'LIMIT_REACHED',
+                'limit_type' => 'trip_locked',
+                'message' => 'Este itinerario está bloqueado en tu Plan Básico. Mejora tu plan para editarlo.'
+            ], 403);
+        }
+
         $validated = $request->validate([
             'code' => 'required|string|max:20|unique:trips,code,' . $trip->id
         ]);
@@ -381,6 +403,15 @@ class TripController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'No tienes permiso para actualizar este viaje.'
+            ], 403);
+        }
+
+        if ($trip->isLockedByPlan()) {
+            return response()->json([
+                'success' => false,
+                'error_code' => 'LIMIT_REACHED',
+                'limit_type' => 'trip_locked',
+                'message' => 'Este itinerario está bloqueado en tu Plan Básico. Mejora tu plan para editarlo.'
             ], 403);
         }
 
@@ -465,6 +496,15 @@ class TripController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'No tienes permiso para actualizar este viaje.'
+            ], 403);
+        }
+
+        if ($trip->isLockedByPlan()) {
+            return response()->json([
+                'success' => false,
+                'error_code' => 'LIMIT_REACHED',
+                'limit_type' => 'trip_locked',
+                'message' => 'Este itinerario está bloqueado en tu Plan Básico. Mejora tu plan para editarlo.'
             ], 403);
         }
 
@@ -729,6 +769,15 @@ class TripController extends Controller
             ], 403);
         }
 
+        if ($trip->isLockedByPlan()) {
+            return response()->json([
+                'success' => false,
+                'error_code' => 'LIMIT_REACHED',
+                'limit_type' => 'trip_locked',
+                'message' => 'Este itinerario está bloqueado porque supera el límite de tu Plan Básico (solo tu último itinerario creado está habilitado para edición). Mejora tu plan para desbloquear todos tus viajes.'
+            ], 403);
+        }
+
         $validated = $request->validate([
             'pro_state' => 'required|array'
         ]);
@@ -810,6 +859,15 @@ class TripController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'No tienes permiso para subir documentos a este viaje.'
+            ], 403);
+        }
+
+        if ($trip->isLockedByPlan()) {
+            return response()->json([
+                'success' => false,
+                'error_code' => 'LIMIT_REACHED',
+                'limit_type' => 'trip_locked',
+                'message' => 'Este itinerario está bloqueado en tu Plan Básico. Mejora tu plan para subir archivos en este viaje.'
             ], 403);
         }
 
@@ -916,6 +974,15 @@ class TripController extends Controller
         // Ensure the trip belongs to the authenticated user or has edit permission
         if (!$trip->canEdit(Auth::id())) {
             return response()->json(['success' => false, 'message' => 'No tienes permiso para actualizar este viaje.'], 403);
+        }
+
+        if ($trip->isLockedByPlan()) {
+            return response()->json([
+                'success' => false,
+                'error_code' => 'LIMIT_REACHED',
+                'limit_type' => 'trip_locked',
+                'message' => 'Este itinerario está bloqueado en tu Plan Básico. Mejora tu plan para editarlo.'
+            ], 403);
         }
 
         $validated = $request->validate([

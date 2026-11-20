@@ -487,11 +487,22 @@ class ProfileController extends Controller
             config('plans.codes.corporativo', '')
         )));
 
+        // Código único de campaña para 90 días de prueba gratuita en Plan Negocios
+        $negociosTrial90Code = strtoupper(trim((string) config('plans.trial_codes.negocios_90.code', 'VIANTRYP-EXCLUSIVE90')));
+        $negociosTrial90Days = (int) config('plans.trial_codes.negocios_90.days', 90);
+
         $targetPlan = null;
-        if (in_array($submittedCode, array_map('strtoupper', $proCodes))) {
-            $targetPlan = 'avanzado'; // Viajero Pro
-        } elseif (in_array($submittedCode, array_map('strtoupper', $negociosCodes))) {
+        $trialEndsAt = null;
+        $isTrialCode = false;
+
+        if ($negociosTrial90Code !== '' && $submittedCode === $negociosTrial90Code) {
             $targetPlan = 'colaborativo'; // Negocios
+            $trialEndsAt = now()->addDays($negociosTrial90Days);
+            $isTrialCode = true;
+        } elseif (in_array($submittedCode, array_map('strtoupper', $proCodes))) {
+            $targetPlan = 'avanzado'; // Viajero Pro (interno / permanente)
+        } elseif (in_array($submittedCode, array_map('strtoupper', $negociosCodes))) {
+            $targetPlan = 'colaborativo'; // Negocios (interno / permanente)
         }
 
         if (!$targetPlan) {
@@ -505,7 +516,7 @@ class ProfileController extends Controller
         $user = auth()->user();
         $user->update([
             'plan' => $targetPlan,
-            'trial_ends_at' => null
+            'trial_ends_at' => $trialEndsAt
         ]);
 
         $displayNames = [
@@ -528,10 +539,15 @@ class ProfileController extends Controller
             \Log::warning('SubscriptionConfirmedNotification error: ' . $e->getMessage());
         }
 
+        $successMessage = $isTrialCode
+            ? "¡Felicidades! Has activado {$negociosTrial90Days} días de prueba gratuita del Plan {$planName} exitosamente."
+            : '¡Felicidades! Has desbloqueado el Plan ' . $planName . ' exitosamente.';
+
         return response()->json([
             'success' => true,
-            'message' => '¡Felicidades! Has desbloqueado el Plan ' . $planName . ' exitosamente.',
-            'plan' => $targetPlan
+            'message' => $successMessage,
+            'plan' => $targetPlan,
+            'trial_ends_at' => $trialEndsAt ? $trialEndsAt->toIso8601String() : null
         ]);
     }
 

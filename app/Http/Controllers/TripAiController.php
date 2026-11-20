@@ -38,6 +38,17 @@ class TripAiController extends Controller
             ], 403);
         }
 
+        if ($trip->isLockedByPlan()) {
+            return response()->json([
+                'success' => false,
+                'error_code' => 'LIMIT_REACHED',
+                'limit_type' => 'trip_locked',
+                'message' => 'Este itinerario está bloqueado en tu Plan Básico. Mejora tu plan para editar este viaje.',
+                'response_text' => 'Este itinerario está bloqueado en tu Plan Básico (solo tu último itinerario creado está activo para edición). Mejora tu plan para desbloquearlo.',
+                'suggested_actions' => []
+            ], 403);
+        }
+
         // 1.2 Check AI queries limit for this trip
         if ($trip->hasReachedAiLimit(Auth::user())) {
             return response()->json([

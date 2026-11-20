@@ -2958,6 +2958,67 @@
             box-shadow: 0 0 0 3px var(--accent-border, rgba(0, 0, 0, 0.08)) !important;
         }
 
+        /* ── Locked Trips (Plan Básico Limit) ── */
+        #mainTable tbody tr.trip-row.trip-row-locked {
+            background: #f8fafc;
+        }
+
+        #mainTable tbody tr.trip-row.trip-row-locked .title-display {
+            color: #64748b !important;
+        }
+
+        .trip-lock-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: #fef3c7;
+            color: #b45309;
+            border: 1px solid #fde68a;
+            font-size: 10.5px;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+            white-space: nowrap;
+            vertical-align: middle;
+        }
+
+        .locked-trip-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.78);
+            backdrop-filter: blur(4px);
+            color: #fbbf24;
+            border: 1px solid rgba(251, 191, 36, 0.45);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+        }
+
+        .quick-access-card.is-locked-trip {
+            filter: saturate(0.65);
+        }
+
+        .abt.locked-edit {
+            color: #d97706 !important;
+            background: #fffbeb !important;
+            border-color: #fde68a !important;
+        }
+
+        .abt.locked-edit:hover {
+            background: #fef3c7 !important;
+            color: #b45309 !important;
+        }
+
+        .acts-menu-item.locked-action {
+            color: #94a3b8 !important;
+        }
+
         /* RESPONSIVIDAD PARA EL ESCRITORIO DEL DASHBOARD */
         @media (max-width: 1024px) and (min-width: 769px) {
             .dashboard-wrapper {
@@ -3279,7 +3340,7 @@
                             <div class="trial-banner-content">
                                 <div class="trial-icon"><i class="fas fa-rocket"></i></div>
                                 <div class="trial-text">
-                                    <h4>Prueba gratuita del Plan Viajero Pro</h4>
+                                    <h4>Prueba gratuita del Plan {{ auth()->user()->plan_display_name }}</h4>
                                     <p>Te quedan <strong>{{ auth()->user()->getTrialDaysRemaining() }}
                                             {{ auth()->user()->getTrialDaysRemaining() == 1 ? 'día' : 'días' }}</strong> para
                                         disfrutar de todas las herramientas.</p>
@@ -3304,6 +3365,7 @@
                             @endphp
                             @forelse($recentTrips as $idx => $rtrip)
                                 @php
+                                    $isRtripLocked = $rtrip->isLockedByPlan();
                                     if ($isAgency) {
                                         $client = collect($rtrip->persons)->firstWhere('type', 'client') ?? collect($rtrip->persons)->first();
                                         $subTitleText = $client && !empty($client->name) ? $client->name : ($rtrip->travelers ?: 'Sin cliente');
@@ -3311,22 +3373,29 @@
                                         $subTitleText = $rtrip->destination ?: ($rtrip->destinations && count($rtrip->destinations) > 0 ? rtrim($rtrip->destinations->pluck('name')->join(' · '), ' · ') : 'Sin destino');
                                     }
                                 @endphp
-                                <div class="quick-access-card featured"
+                                <div class="quick-access-card featured {{ $isRtripLocked ? 'is-locked-trip' : '' }}"
                                     style="background-image: linear-gradient(rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.7)), url('{{ $rtrip->cover_image_url ?: asset('images/default-cover.jpg') }}'); background-size: cover; background-position: center;"
-                                    onclick="window.location='{{ route('trips.edit', $rtrip->id) }}'">
+                                    onclick="{{ $isRtripLocked ? 'openUpgradeModal(true)' : 'window.location=\'' . route('trips.edit', $rtrip->id) . '\'' }}">
                                     <div class="card-folder-body">
                                         @php
                                             $rtripColorInfo = $userCustomStatuses[$rtrip->status] ?? null;
                                             $rtripColor = is_array($rtripColorInfo) ? ($rtripColorInfo['color'] ?? 'blue') : 'blue';
                                         @endphp
-                                        <div class="card-folder-header-row" style="margin-bottom: 12px;">
+                                        <div class="card-folder-header-row" style="margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;">
                                             <span
                                                 class="status-badge status-color-{{ $rtripColor }} status-{{ $rtrip->status }}">
                                                 {{ getStatusLabel($rtrip->status, $userCustomStatuses) }}
                                             </span>
+                                            @if($isRtripLocked)
+                                                <span class="locked-trip-badge" title="Itinerario bloqueado en Plan Básico — Haz clic para mejorar tu plan">
+                                                    <i class="fas fa-lock"></i> Bloqueado
+                                                </span>
+                                            @endif
                                         </div>
                                         <div class="card-folder-info">
-                                            <div class="card-folder-title" title="{{ $rtrip->title }}">{{ $rtrip->title }}</div>
+                                            <div class="card-folder-title" title="{{ $rtrip->title }}">
+                                                @if($isRtripLocked)<i class="fas fa-lock" style="font-size: 13px; color: #fbbf24; margin-right: 5px;"></i>@endif{{ $rtrip->title }}
+                                            </div>
                                             <div class="card-folder-subtitle">
                                                 {{ $subTitleText }}
                                             </div>
@@ -3556,19 +3625,30 @@
                                 <tbody id="tbody">
                                     @if(count($trips) > 0)
                                         @foreach($trips as $index => $trip)
-                                            <tr class="trip-row" data-trip-id="{{ $trip->id }}"
+                                            @php
+                                                $isTripLocked = $trip->isLockedByPlan();
+                                            @endphp
+                                            <tr class="trip-row {{ $isTripLocked ? 'trip-row-locked' : '' }}" data-trip-id="{{ $trip->id }}"
                                                 data-is-pro="{{ $trip->is_pro ? '1' : '0' }}"
+                                                data-is-locked="{{ $isTripLocked ? '1' : '0' }}"
                                                 style="animation-delay: {{ $index * 0.04 }}s; animation: rowIn 0.28s ease both; cursor: pointer;"
-                                                onclick="if(window.innerWidth > 768) { window.location='{{ route('trips.edit', $trip->id) }}'; }">
+                                                onclick="if(window.innerWidth > 768) { {{ $isTripLocked ? 'openUpgradeModal(true)' : 'window.location=\'' . route('trips.edit', $trip->id) . '\'' }}; }">
                                                 <td onclick="event.stopPropagation()" style="width: 48px; text-align: center;">
                                                     <input type="checkbox" class="rchk trip-checkbox" data-trip-id="{{ $trip->id }}"
                                                         onchange="updateSelectAllState()" /></td>
                                                 <td class="bar-cell"></td>
                                                 <td style="width: 190px;">
-                                                    <div class="trip-name">
+                                                    <div class="trip-name" style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
                                                         <span class="title-display" id="title-display-{{ $trip->id }}"
-                                                            style="font-size: 14.5px; font-weight: 600; color: #0f172a; display: block; line-height: 1.35;"
-                                                            title="{{ $trip->title }}">{{ $trip->title }}</span>
+                                                            style="font-size: 14.5px; font-weight: 600; color: #0f172a; display: inline-block; line-height: 1.35;"
+                                                            title="{{ $trip->title }}">
+                                                            @if($isTripLocked)<i class="fas fa-lock" style="color: #d97706; font-size: 12px; margin-right: 4px;" title="Itinerario bloqueado en Plan Básico"></i>@endif{{ $trip->title }}
+                                                        </span>
+                                                        @if($isTripLocked)
+                                                            <span class="trip-lock-pill" title="Solo tu último itinerario creado es editable en el Plan Básico. Mejora tu plan para desbloquear.">
+                                                                <i class="fas fa-lock" style="font-size: 9px;"></i> Bloqueado
+                                                            </span>
+                                                        @endif
                                                     </div>
                                                     @if($isAgency && $trip->destinations && count($trip->destinations) > 0)
                                                         <div class="trip-dest">
@@ -3678,11 +3758,15 @@
                                                                 data-trip-id="{{ $trip->id }}"
                                                                 data-name="{{ $client->name ?? '' }}"
                                                                 data-email="{{ $client->email ?? '' }}"
-                                                                onclick="event.stopPropagation(); openAssignClientModal({{ $trip->id }})"
-                                                                title="{{ $hasClient ? 'Editar cliente' : 'Asignar cliente' }}">
-                                                                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                                                    <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path>
-                                                                </svg>
+                                                                onclick="event.stopPropagation(); {{ $isTripLocked ? 'openUpgradeModal(true)' : 'openAssignClientModal(' . $trip->id . ')' }}"
+                                                                title="{{ $isTripLocked ? 'Viaje bloqueado en Plan Básico' : ($hasClient ? 'Editar cliente' : 'Asignar cliente') }}">
+                                                                @if($isTripLocked)
+                                                                    <i class="fas fa-lock" style="font-size: 11px; color: #d97706;"></i>
+                                                                @else
+                                                                    <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                                        <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path>
+                                                                    </svg>
+                                                                @endif
                                                             </button>
                                                         </div>
                                                     </td>
@@ -3709,22 +3793,33 @@
                                                         $currStatusInfo = $userCustomStatuses[$trip->status] ?? ['label' => ucfirst($trip->status), 'color' => 'blue'];
                                                         $currColor = is_array($currStatusInfo) ? ($currStatusInfo['color'] ?? 'blue') : 'blue';
                                                     @endphp
-                                                    <select
-                                                        class="status-select status-color-{{ $currColor }} status-{{ $trip->status }}"
-                                                        data-status="{{ $trip->status }}"
-                                                        onchange="if(this.value === '__manage__'){ openManageStatusesModal(); this.value = this.getAttribute('data-status'); return; } changeTripStatus({{ $trip->id }}, this.value)"
-                                                        style="margin: 0 auto;">
-                                                        @foreach($userCustomStatuses as $stKey => $stInfo)
-                                                            @if($stKey !== 'discarded')
-                                                                @php $stLabel = is_array($stInfo) ? ($stInfo['label'] ?? $stKey) : $stInfo; @endphp
-                                                                <option value="{{ $stKey }}" {{ $trip->status === $stKey ? 'selected' : '' }}>
-                                                                    {{ $stLabel }}</option>
-                                                            @endif
-                                                        @endforeach
-                                                        <option value="__manage__"
-                                                            style="font-weight: 400 !important; color: #64748b !important;">⚙ Editar
-                                                            estados...</option>
-                                                    </select>
+                                                    @if($isTripLocked)
+                                                        <button type="button"
+                                                            class="status-badge status-color-{{ $currColor }} status-{{ $trip->status }}"
+                                                            style="border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; opacity: 0.75;"
+                                                            onclick="openUpgradeModal(true)"
+                                                            title="Itinerario bloqueado en Plan Básico — Haz clic para desbloquear">
+                                                            <i class="fas fa-lock" style="font-size: 10px;"></i>
+                                                            {{ getStatusLabel($trip->status, $userCustomStatuses) }}
+                                                        </button>
+                                                    @else
+                                                        <select
+                                                            class="status-select status-color-{{ $currColor }} status-{{ $trip->status }}"
+                                                            data-status="{{ $trip->status }}"
+                                                            onchange="if(this.value === '__manage__'){ openManageStatusesModal(); this.value = this.getAttribute('data-status'); return; } changeTripStatus({{ $trip->id }}, this.value)"
+                                                            style="margin: 0 auto;">
+                                                            @foreach($userCustomStatuses as $stKey => $stInfo)
+                                                                @if($stKey !== 'discarded')
+                                                                    @php $stLabel = is_array($stInfo) ? ($stInfo['label'] ?? $stKey) : $stInfo; @endphp
+                                                                    <option value="{{ $stKey }}" {{ $trip->status === $stKey ? 'selected' : '' }}>
+                                                                        {{ $stLabel }}</option>
+                                                                @endif
+                                                            @endforeach
+                                                            <option value="__manage__"
+                                                                style="font-weight: 400 !important; color: #64748b !important;">⚙ Editar
+                                                                estados...</option>
+                                                        </select>
+                                                    @endif
                                                 </td>
 
                                                 {{-- Columna Propietario (si aplica) --}}
@@ -3775,16 +3870,24 @@
                                                             </svg>
                                                         </button>
 
-                                                        <!-- 2. Editar -->
-                                                        <button class="abt edit" data-tip="Editar propuesta"
-                                                            onclick="editTrip({{ $trip->id }})">
-                                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                                                <path
-                                                                    d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-                                                                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
-                                                            </svg>
-                                                        </button>
+                                                        <!-- 2. Editar (o Candado si está bloqueado por Plan Básico) -->
+                                                        @if($isTripLocked)
+                                                            <button class="abt edit locked-edit" data-tip="Desbloquear edición"
+                                                                title="Viaje bloqueado en Plan Básico — Haz clic para mejorar tu plan"
+                                                                onclick="openUpgradeModal(true)">
+                                                                <i class="fas fa-lock" style="font-size: 13px;"></i>
+                                                            </button>
+                                                        @else
+                                                            <button class="abt edit" data-tip="Editar propuesta"
+                                                                onclick="editTrip({{ $trip->id }})">
+                                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                                    <path
+                                                                        d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                                                                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                                                                </svg>
+                                                            </button>
+                                                        @endif
 
                                                         <!-- 3. Ver enlace del viaje -->
                                                         <button class="abt share" data-tip="Ver enlace del viaje"
@@ -3808,17 +3911,21 @@
                                                             <div class="acts-menu" id="menu-{{ $trip->id }}">
                                                                 @if($trip->user_id == Auth::id())
                                                                     <!-- Añadir colaboradores -->
-                                                                    <div class="acts-menu-item"
-                                                                        onclick="openSharingModal({{ $trip->id }}, 'editor')">
-                                                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14"
-                                                                            viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                                                            stroke-width="2" stroke-linecap="round"
-                                                                            stroke-linejoin="round">
-                                                                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                                                                            <circle cx="9" cy="7" r="4" />
-                                                                            <line x1="19" y1="8" x2="19" y2="14" />
-                                                                            <line x1="22" y1="11" x2="16" y2="11" />
-                                                                        </svg>
+                                                                    <div class="acts-menu-item {{ $isTripLocked ? 'locked-action' : '' }}"
+                                                                        onclick="{{ $isTripLocked ? 'closeAllActsMenus(); openUpgradeModal(true)' : 'openSharingModal(' . $trip->id . ', \'editor\')' }}">
+                                                                        @if($isTripLocked)
+                                                                            <i class="fas fa-lock" style="font-size: 12px; color: #d97706; width: 14px; text-align: center;"></i>
+                                                                        @else
+                                                                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+                                                                                viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                                                                stroke-width="2" stroke-linecap="round"
+                                                                                stroke-linejoin="round">
+                                                                                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                                                                                <circle cx="9" cy="7" r="4" />
+                                                                                <line x1="19" y1="8" x2="19" y2="14" />
+                                                                                <line x1="22" y1="11" x2="16" y2="11" />
+                                                                            </svg>
+                                                                        @endif
                                                                         <span>Añadir colaboradores</span>
                                                                     </div>
 
@@ -3838,31 +3945,39 @@
                                                                     </div>
 
                                                                     <!-- Duplicar viaje -->
-                                                                    <div class="acts-menu-item"
-                                                                        onclick="duplicateTrip({{ $trip->id }})">
-                                                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14"
-                                                                            viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                                                            stroke-width="2" stroke-linecap="round"
-                                                                            stroke-linejoin="round">
-                                                                            <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
-                                                                            <path
-                                                                                d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
-                                                                        </svg>
+                                                                    <div class="acts-menu-item {{ $isTripLocked ? 'locked-action' : '' }}"
+                                                                        onclick="{{ $isTripLocked ? 'closeAllActsMenus(); openUpgradeModal(true)' : 'duplicateTrip(' . $trip->id . ')' }}">
+                                                                        @if($isTripLocked)
+                                                                            <i class="fas fa-lock" style="font-size: 12px; color: #d97706; width: 14px; text-align: center;"></i>
+                                                                        @else
+                                                                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+                                                                                viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                                                                stroke-width="2" stroke-linecap="round"
+                                                                                stroke-linejoin="round">
+                                                                                <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+                                                                                <path
+                                                                                    d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                                                                            </svg>
+                                                                        @endif
                                                                         <span>Duplicar viaje</span>
                                                                     </div>
 
                                                                     <!-- Cambiar propietario -->
-                                                                    <div class="acts-menu-item"
-                                                                        onclick="openTransferModal({{ $trip->id }})">
-                                                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14"
-                                                                            viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                                                            stroke-width="2" stroke-linecap="round"
-                                                                            stroke-linejoin="round">
-                                                                            <path d="M16 3h5v5" />
-                                                                            <path d="m21 3-7 7" />
-                                                                            <path d="M8 21H3v-5" />
-                                                                            <path d="m3 21 7-7" />
-                                                                        </svg>
+                                                                    <div class="acts-menu-item {{ $isTripLocked ? 'locked-action' : '' }}"
+                                                                        onclick="{{ $isTripLocked ? 'closeAllActsMenus(); openUpgradeModal(true)' : 'openTransferModal(' . $trip->id . ')' }}">
+                                                                        @if($isTripLocked)
+                                                                            <i class="fas fa-lock" style="font-size: 12px; color: #d97706; width: 14px; text-align: center;"></i>
+                                                                        @else
+                                                                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+                                                                                viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                                                                stroke-width="2" stroke-linecap="round"
+                                                                                stroke-linejoin="round">
+                                                                                <path d="M16 3h5v5" />
+                                                                                <path d="m21 3-7 7" />
+                                                                                <path d="M8 21H3v-5" />
+                                                                                <path d="m3 21 7-7" />
+                                                                            </svg>
+                                                                        @endif
                                                                         <span>Cambiar propietario</span>
                                                                     </div>
                                                                 @endif
@@ -4239,8 +4354,23 @@
         }
 
         function editTrip(tripId) {
+            const row = document.querySelector(`.trip-row[data-trip-id="${tripId}"]`);
+            if (row && row.getAttribute('data-is-locked') === '1') {
+                if (typeof openUpgradeModal === 'function') openUpgradeModal(true);
+                return;
+            }
             window.location.href = `{{ url('trips') }}/${tripId}/edit`;
         }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('locked_trip') === '1' && typeof openUpgradeModal === 'function') {
+                openUpgradeModal(true);
+                params.delete('locked_trip');
+                const cleanUrl = window.location.pathname + (params.toString() ? '?' + params.toString() : '');
+                window.history.replaceState({}, document.title, cleanUrl);
+            }
+        });
         function showCreateTripModal() {
             @if(auth()->user()->hasReachedTripLimit())
                 openUpgradeModal();

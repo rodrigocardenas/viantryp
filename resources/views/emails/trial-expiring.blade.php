@@ -83,9 +83,9 @@
   <div style="padding: 20px 0;">
     <div class="hero">
       <span class="badge">Aviso de Prueba Gratuita</span>
-      <h1 class="greeting">Hola, {{ $name }}: te quedan {{ $days_remaining ?? 3 }} {{ ($days_remaining ?? 3) == 1 ? 'día' : 'días' }} de tu Plan Viajero Pro</h1>
+      <h1 class="greeting">Hola, {{ $name }}: te quedan {{ $days_remaining ?? 3 }} {{ ($days_remaining ?? 3) == 1 ? 'día' : 'días' }} de tu Plan {{ $plan_name ?? 'Viajero Pro' }}</h1>
       <p class="intro">
-        Tu mes de prueba gratuita del <strong>Plan Viajero Pro</strong> finalizará pronto{{ !empty($trial_ends_at) ? ' (' . $trial_ends_at . ')' : '' }}. Queremos avisarte con anticipación para que elijas cómo deseas continuar planificando tus viajes.
+        Tu periodo de prueba gratuita del <strong>Plan {{ $plan_name ?? 'Viajero Pro' }}</strong> finalizará pronto{{ !empty($trial_ends_at) ? ' (' . $trial_ends_at . ')' : '' }}. Queremos avisarte con anticipación para que elijas cómo deseas continuar planificando tus viajes.
       </p>
     </div>
 

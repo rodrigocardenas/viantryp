@@ -2886,7 +2886,7 @@
                                 <div class="trial-days-icon"><i class="fas fa-clock"></i></div>
                                 <div class="trial-days-text">
                                   Disfrutas de <strong>{{ $user->getTrialDaysRemaining() }} días restantes</strong> de tu
-                                  prueba gratuita del Plan Viajero PRO
+                                  prueba gratuita del {{ $planLabel }}
                                 </div>
                               </div>
                             @endif

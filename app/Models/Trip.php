@@ -664,6 +664,36 @@ class Trip extends Model
     }
 
     /**
+     * Check if this trip is locked due to the owner exceeding their current plan's active trip limit.
+     * In Plan Básico (1 active trip), only the latest created trip is unlocked and editable;
+     * older trips are locked (with public share links still active).
+     */
+    public function isLockedByPlan(?User $owner = null): bool
+    {
+        $tripOwner = $owner;
+        if (!$tripOwner) {
+            if ($this->relationLoaded('user') && $this->user) {
+                $tripOwner = $this->user;
+            } elseif (\Illuminate\Support\Facades\Auth::check() && \Illuminate\Support\Facades\Auth::id() == $this->user_id) {
+                $tripOwner = \Illuminate\Support\Facades\Auth::user();
+            } else {
+                $tripOwner = $this->user;
+            }
+        }
+
+        if (!$tripOwner) {
+            return false;
+        }
+
+        $unlockedIds = $tripOwner->getUnlockedTripIds();
+        if (in_array('*', $unlockedIds, true)) {
+            return false;
+        }
+
+        return !in_array((int) $this->id, $unlockedIds, true);
+    }
+
+    /**
      * Check if a specific user can edit this trip
      */
     public function canEdit(?int $userId): bool

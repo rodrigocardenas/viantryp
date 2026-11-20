@@ -181,6 +181,35 @@ class User extends Authenticatable
         };
     }
 
+    protected ?array $cachedUnlockedTripIds = null;
+
+    /**
+     * Get the IDs of the user's trips that remain unlocked under their current effective plan.
+     * In Plan Básico (max_trips = 1), only the most recently created trip is unlocked;
+     * older trips remain viewable via public links/preview but are locked for editing.
+     */
+    public function getUnlockedTripIds(): array
+    {
+        if ($this->cachedUnlockedTripIds !== null) {
+            return $this->cachedUnlockedTripIds;
+        }
+
+        $limits = $this->getPlanLimits();
+        $maxTrips = $limits['max_trips'] ?? 1;
+
+        if ($maxTrips >= 1000000) {
+            return $this->cachedUnlockedTripIds = ['*'];
+        }
+
+        return $this->cachedUnlockedTripIds = \App\Models\Trip::where('user_id', $this->id)
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->limit($maxTrips)
+            ->pluck('id')
+            ->map(fn ($id) => (int) $id)
+            ->toArray();
+    }
+
     public function hasReachedTripLimit(): bool
     {
         $limits = $this->getPlanLimits();

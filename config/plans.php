@@ -11,6 +11,13 @@ return [
         'colaborativo' => env('PLAN_CODE_NEGOCIOS', env('PLAN_CODE_COLABORATIVO', '')),
         'corporativo'  => env('PLAN_CODE_CORPORATIVO', env('PLAN_CODE_NEGOCIOS', '')),
     ],
+    'trial_codes' => [
+        'negocios_90' => [
+            'code' => env('PLAN_CODE_NEGOCIOS_TRIAL_90', 'VIANTRYP-EXCLUSIVE90'),
+            'plan' => 'colaborativo',
+            'days' => 90,
+        ],
+    ],
     'request_email' => env('PLAN_REQUEST_EMAIL', 'hola@viantryp.com'),
     'paddle' => [
         'avanzado' => [
