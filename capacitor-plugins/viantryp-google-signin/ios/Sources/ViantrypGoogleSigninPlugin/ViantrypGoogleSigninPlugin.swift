@@ -114,3 +114,4 @@ public class ViantrypGoogleSigninPlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
 }
+

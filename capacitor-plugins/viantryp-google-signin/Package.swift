@@ -26,3 +26,4 @@ let package = Package(
             path: "ios/Sources/ViantrypGoogleSigninPlugin")
     ]
 )
+
