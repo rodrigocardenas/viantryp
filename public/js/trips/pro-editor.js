@@ -131,6 +131,45 @@ window.openProUpgradeInlineModal = function (featureTitle, featureDesc) {
   }
 };
 
+window.showSessionExpiredModal = function () {
+  try {
+    let modal = document.getElementById('viantrypSessionExpiredModal');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'viantrypSessionExpiredModal';
+      modal.style.cssText = 'position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(15,23,42,0.82); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); z-index:99999999 !important; display:flex; align-items:center; justify-content:center; padding:16px; box-sizing:border-box; font-family:\'Manrope\', sans-serif;';
+      const appUrl = (typeof origin !== 'undefined' && origin) ? origin : window.location.origin;
+      modal.innerHTML = `
+        <div style="background:#ffffff; border-radius:22px; max-width:410px; width:100%; padding:30px 26px; box-shadow:0 25px 50px -12px rgba(0,0,0,0.28); text-align:center; position:relative; box-sizing:border-box; font-family:\'Manrope\', sans-serif;">
+          <button type="button" onclick="document.getElementById('viantrypSessionExpiredModal').style.display='none'" style="position:absolute; top:14px; right:14px; background:#f1f5f9; border:none; width:32px; height:32px; border-radius:50%; font-size:18px; color:#64748b; cursor:pointer; display:flex; align-items:center; justify-content:center;">&times;</button>
+          <div style="width:56px; height:56px; background:#fef3c7; border-radius:18px; display:inline-flex; align-items:center; justify-content:center; margin-bottom:16px; color:#d97706; font-size:24px;">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+          </div>
+          <h3 style="font-size:20px; font-weight:800; color:#0f172a; margin:0 0 8px 0; letter-spacing:-0.02em;">Tu sesión ha expirado</h3>
+          <p style="font-size:13.5px; color:#64748b; margin:0 0 22px 0; line-height:1.55; font-weight:500;">
+            Por tu seguridad, la sesión se cerró por inactividad. Recarga la página o vuelve a iniciar sesión para seguir subiendo archivos y guardando tus cambios.
+          </p>
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <button type="button" onclick="window.location.reload()" style="width:100%; padding:13px; background:#1eaace; color:#ffffff; font-weight:700; font-size:14px; border-radius:12px; border:none; cursor:pointer; font-family:\'Manrope\', sans-serif;">
+              <i class="fa-solid fa-rotate-right" style="margin-right:6px;"></i> Recargar página
+            </button>
+            <a href="${appUrl}/login" style="display:block; width:100%; padding:11px; background:#f1f5f9; color:#334155; font-weight:700; font-size:13.5px; border-radius:12px; text-decoration:none; box-sizing:border-box; font-family:\'Manrope\', sans-serif;">
+              Iniciar sesión nuevamente
+            </a>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+    }
+    modal.style.display = 'flex';
+  } catch (e) {
+    console.error('Error in showSessionExpiredModal:', e);
+    if (typeof showToast === 'function') {
+      showToast('⚠️', 'Tu sesión expiró. Recarga la página o inicia sesión nuevamente.');
+    }
+  }
+};
+
 function parseVideoEmbed(url) {
   if (!url || typeof url !== 'string') return { valid: false };
   const u = url.trim();
@@ -3712,18 +3751,35 @@ function handleItemPhotoUpload(e, targetInp) {
       method: 'POST',
       headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' },
       body: formData
-    }).then(r => r.json()).catch(() => null);
+    }).then(r => {
+      if (r.status === 419 || r.status === 401) {
+        if (typeof window.showSessionExpiredModal === 'function') window.showSessionExpiredModal();
+        return { sessionExpired: true };
+      }
+      return r.json();
+    }).catch(() => null);
   });
 
   Promise.all(uploadPromises).then(results => {
+    let addedCount = 0;
+    let sessionExpired = false;
     results.forEach(res => {
-      if (res && res.success && res.url) {
+      if (res && res.sessionExpired) {
+        sessionExpired = true;
+      } else if (res && res.success && res.url) {
         currentUrls.push(res.url);
+        addedCount++;
+      } else if (res && res.message) {
+        showToast('⚠️', res.message);
       }
     });
     targetInp.value = currentUrls.slice(0, 3).join(',');
     targetInp.dispatchEvent(new Event('input', { bubbles: true }));
-    showToast('✅', `Fotos actualizadas (${targetInp.value.split(',').filter(Boolean).length}/3)`);
+    if (addedCount > 0) {
+      showToast('✅', `Fotos actualizadas (${targetInp.value.split(',').filter(Boolean).length}/3)`);
+    } else if (!sessionExpired) {
+      showToast('⚠️', 'No se pudo subir la foto. Intenta de nuevo.');
+    }
   });
 }
 function buildField(field, data) {
@@ -3962,6 +4018,10 @@ function buildField(field, data) {
           headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' },
           body: formData
         }).then(r => {
+          if (r.status === 419 || r.status === 401) {
+            if (typeof window.showSessionExpiredModal === 'function') window.showSessionExpiredModal();
+            return null;
+          }
           if (r.status === 403) {
             return r.json().then(data => {
               if (data.error_code === 'LIMIT_REACHED') {
@@ -4198,6 +4258,8 @@ function buildField(field, data) {
       uploadBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Subiendo...';
       uploadBtn.disabled = true;
 
+      let addedCount = 0;
+      let sessionExpired = false;
       for (const f of toUpload) {
         if (f.size > 5 * 1024 * 1024) {
           showToast('⚠️', `${f.name} supera los 5 MB`);
@@ -4211,6 +4273,11 @@ function buildField(field, data) {
             headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' },
             body: formData
           }).then(r => {
+            if (r.status === 419 || r.status === 401) {
+              sessionExpired = true;
+              if (typeof window.showSessionExpiredModal === 'function') window.showSessionExpiredModal();
+              return null;
+            }
             if (r.status === 403) {
               return r.json().then(data => {
                 if (data.error_code === 'LIMIT_REACHED') {
@@ -4226,8 +4293,12 @@ function buildField(field, data) {
             }
             return r.json();
           });
-          if (res.success && res.url) {
+          if (sessionExpired) break;
+          if (res && res.success && res.url) {
             photos.push(res.url);
+            addedCount++;
+          } else if (res && res.message) {
+            showToast('⚠️', res.message);
           }
         } catch (err) {
           console.error(err);
@@ -4240,7 +4311,9 @@ function buildField(field, data) {
       hiddenInp.value = JSON.stringify(photos);
       renderPhotos();
       updateButtons();
-      showToast('✅', `Fotos actualizadas (${photos.length}/5)`);
+      if (addedCount > 0) {
+        showToast('✅', `Fotos actualizadas (${photos.length}/5)`);
+      }
     };
 
     hiddenInp.addEventListener('input', () => {
@@ -4342,6 +4415,10 @@ function buildField(field, data) {
         body: formData
       })
         .then(res => {
+          if (res.status === 419 || res.status === 401) {
+            if (typeof window.showSessionExpiredModal === 'function') window.showSessionExpiredModal();
+            return { sessionExpired: true };
+          }
           if (res.status === 403) {
             return res.json().then(data => {
               if (data.error_code === 'LIMIT_REACHED') {
@@ -4358,17 +4435,20 @@ function buildField(field, data) {
         })
         .then(res => {
           btn.textContent = 'Explorar'; btn.disabled = false;
-          if (res.success) {
+          if (res && res.sessionExpired) {
+            return;
+          }
+          if (res && res.success) {
             hiddenUrl.value = res.url; hiddenName.value = res.original_name;
             statusText.innerHTML = `<i class="fa-solid fa-paperclip"></i> <a href="${res.url}" target="_blank" style="color:#0ea5d8;text-decoration:none;">${res.original_name}</a>`;
             removeBtn.style.display = 'block';
             showToast('✅', 'Archivo adjunto');
           } else {
             statusText.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> PDF, Imagen o Word · <span style="font-weight:700">máx. 5 MB</span>';
-            showToast('⚠️', res.message || 'Error al subir');
+            showToast('⚠️', (res && res.message) || 'Error al subir');
           }
         })
-        .catch(() => { btn.textContent = 'Explorar'; btn.disabled = false; showToast('⚠️', 'Error de conexión'); });
+        .catch((err) => { btn.textContent = 'Explorar'; btn.disabled = false; showToast('⚠️', (err && err.message) || 'Error de conexión'); });
     };
 
     wrap.appendChild(infoCol);
@@ -4460,6 +4540,9 @@ function buildField(field, data) {
           headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' },
           body: formData
         }).then(res => {
+          if (res.status === 419 || res.status === 401) {
+            return { sessionExpired: true };
+          }
           if (res.status === 403) {
             return res.json().then(data => {
               if (data.error_code === 'LIMIT_REACHED') {
@@ -4472,28 +4555,43 @@ function buildField(field, data) {
               return { error: data.message || 'Límite de 5 archivos adjuntos alcanzado.' };
             });
           }
+          if (!res.ok) {
+            return res.json().catch(() => ({})).then(data => ({
+              error: data.message || 'No se pudo subir el archivo. Verifica el formato y tamaño.'
+            }));
+          }
           return res.json();
         });
       });
 
       Promise.all(uploadPromises).then(results => {
         const currentFiles = JSON.parse(hiddenInput.value);
+        let addedCount = 0;
+        let sessionExpired = false;
         results.forEach(res => {
-          if (res.success) {
+          if (res && res.sessionExpired) {
+            sessionExpired = true;
+          } else if (res && res.success) {
             currentFiles.push({
               id: res.url.match(/\/documents\/(\d+)\/download/)?.[1],
               url: res.url,
               original_name: res.original_name
             });
-          } else if (res.error) {
-            showToast('⚠️', res.error);
+            addedCount++;
+          } else if (res && (res.error || res.message)) {
+            showToast('⚠️', res.error || res.message);
           }
         });
         hiddenInput.value = JSON.stringify(currentFiles);
         renderFileList();
         addBtn.disabled = false;
         addBtn.innerHTML = '<i class="fa-solid fa-plus"></i> Añadir archivos';
-        showToast('✅', 'Archivos actualizados');
+        fileInp.value = '';
+        if (sessionExpired) {
+          if (typeof window.showSessionExpiredModal === 'function') window.showSessionExpiredModal();
+        } else if (addedCount > 0) {
+          showToast('✅', 'Archivos actualizados');
+        }
       }).catch(err => {
         console.error(err);
         addBtn.disabled = false;
@@ -5252,6 +5350,14 @@ async function performProSave(isSilent = true) {
     });
 
     const resData = await response.json().catch(() => ({}));
+    if (response.status === 419 || response.status === 401) {
+      if (typeof window.showSessionExpiredModal === 'function') {
+        window.showSessionExpiredModal();
+      } else if (!isSilent) {
+        showToast('⚠️', 'Tu sesión expiró. Recarga la página o inicia sesión nuevamente.');
+      }
+      return false;
+    }
     if (response.ok && resData.success !== false) {
       unsavedChanges = false;
       console.log('Viaje PRO guardado correctamente.');
