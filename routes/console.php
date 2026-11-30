@@ -89,7 +89,7 @@ Artisan::command('viantryp:clean-spam-users {--country= : Filtrar o incluir paí
     $includeWithTrips = (bool) $this->option('include-with-trips');
     $dryRun = (bool) $this->option('dry-run');
 
-    $targetCountries = ['NZ', 'NEW ZEALAND', 'NUEVA ZELANDA'];
+    $targetCountries = ['NZ', 'NL', 'NEW ZEALAND', 'NUEVA ZELANDA', 'NETHERLANDS'];
     if ($countryOption) {
         $targetCountries = array_unique(array_merge($targetCountries, [
             mb_strtoupper(trim($countryOption)),
@@ -132,12 +132,14 @@ Artisan::command('viantryp:clean-spam-users {--country= : Filtrar o incluir paí
         // Patrón típico de bot de correo temporal: local-part de 5 a 10 letras seguido de 3 a 6 dígitos (ej. cevot22745@...)
         $localPart = explode('@', (string) $user->email)[0] ?? '';
         $isBotPatternEmail = (bool) preg_match('/^[a-z]{4,8}\d{3,6}$/i', $localPart);
+        $isTestBotName = in_array(mb_strtolower(trim((string) $user->name)), ['test', 'tester', 'testing', 'asda', 'asas'], true);
 
-        if ($isDisposable || ($isTargetCountry && $tripsCount === 0) || ($isBotPatternEmail && $tripsCount === 0)) {
+        if ($isDisposable || ($isTargetCountry && $tripsCount === 0) || ($isBotPatternEmail && $tripsCount === 0) || ($isTestBotName && $tripsCount === 0)) {
             $reason = [];
             if ($isDisposable) $reason[] = 'dominio desechable';
             if ($isTargetCountry) $reason[] = 'país ' . $user->country;
             if ($isBotPatternEmail) $reason[] = 'patrón bot email';
+            if ($isTestBotName) $reason[] = 'nombre bot (' . $user->name . ')';
 
             $toDelete[] = [
                 'user' => $user,
