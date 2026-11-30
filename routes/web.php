@@ -58,9 +58,9 @@ Route::get('/', function () {
 Route::get('/dashboard', fn() => redirect()->route('trips.index'))->name('dashboard');
 
 // Public info pages
-Route::get('/contacto', fn() => view('pages.contact'))->name('contact');
+Route::get('/contacto', [\App\Http\Controllers\ContactController::class, 'show'])->name('contact');
 Route::get('/contact', fn() => redirect()->route('contact', [], 301));
-Route::post('/contacto', [\App\Http\Controllers\ContactController::class, 'submit'])->name('contact.submit')->middleware('throttle:5,1');
+Route::post('/contacto', [\App\Http\Controllers\ContactController::class, 'submit'])->name('contact.submit')->middleware('throttle:3,1');
 
 Route::get('/terminos-de-uso', fn() => view('pages.terms'))->name('terms');
 Route::get('/terms', fn() => redirect()->route('terms', [], 301));
