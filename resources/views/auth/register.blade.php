@@ -259,9 +259,9 @@
       display: flex;
       align-items: flex-start;
       justify-content: center;
-      padding: 38px 52px 24px;
+      padding: 28px 52px 24px;
       height: 100%;
-      overflow: hidden;
+      overflow-y: auto;
     }
 
     .form-wrapper {
@@ -454,7 +454,7 @@
       display: flex;
       align-items: flex-start;
       gap: 9px;
-      margin: 10px 0 12px;
+      margin: 8px 0 10px;
     }
     .terms-row input[type=checkbox] {
       width: 15px; height: 15px;
@@ -471,6 +471,71 @@
     }
     .terms-row a { color: var(--teal); font-weight: 600; text-decoration: none; }
     .terms-row a:hover { color: var(--teal2); }
+
+    /* Human Verification Box (Email registration only) */
+    .human-verify-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin: 0 0 12px;
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+      cursor: pointer;
+      user-select: none;
+    }
+    .human-verify-box:hover {
+      border-color: #cbd5e1;
+      background: #f1f5f9;
+    }
+    .human-verify-box.is-verified {
+      border-color: var(--teal);
+      background: #f0faf9;
+      box-shadow: 0 0 0 3px rgba(2,181,203,0.10);
+    }
+    .human-verify-box.has-error {
+      border-color: #e74c3c;
+      background: #fdf2f2;
+    }
+    .human-verify-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .human-verify-left input[type=checkbox] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--teal);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .human-verify-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--dark);
+      cursor: pointer;
+    }
+    .human-verify-badge {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #64748b;
+      letter-spacing: 0.2px;
+    }
+    .human-verify-badge svg {
+      color: var(--teal);
+      width: 15px;
+      height: 15px;
+    }
+    .turnstile-wrap {
+      margin: 0 0 12px;
+      display: flex;
+      justify-content: center;
+    }
 
     /* Submit */
     .btn-primary {
@@ -641,8 +706,19 @@
 
         <div class="divider">O con tu correo</div>
 
-        <form method="POST" action="{{ route('register') }}">
+        <form method="POST" action="{{ route('register') }}" id="emailRegisterForm">
           @csrf
+
+          {{-- Anti-bot Honeypot fields (hidden from real users & screen readers) --}}
+          <div style="position:absolute; left:-9999px; top:-9999px; opacity:0; pointer-events:none; height:0; width:0; overflow:hidden;" aria-hidden="true">
+            <label for="website_hp">Website</label>
+            <input type="text" id="website_hp" name="website_hp" value="" tabindex="-1" autocomplete="off" />
+            <input type="text" id="company_url" name="company_url" value="" tabindex="-1" autocomplete="off" />
+          </div>
+
+          {{-- Encrypted form timestamp & JS interaction challenge proof --}}
+          <input type="hidden" name="_vt_ft" id="_vt_ft" value="{{ $formToken ?? '' }}" />
+          <input type="hidden" name="_vt_hp" id="_vt_hp" value="" />
 
           @if($errors->has('general'))
             <div class="general-error">
@@ -745,7 +821,39 @@
             </label>
           </div>
           @error('terms')
-            <span class="error-msg" style="margin-top: -10px; margin-bottom: 20px; display: block;">{{ $message }}</span>
+            <span class="error-msg" style="margin-top: -8px; margin-bottom: 10px; display: block;">{{ $message }}</span>
+          @enderror
+
+          <!-- Verificación de humano (exclusiva para registro con correo) -->
+          @if(config('services.turnstile.site_key'))
+            <input type="hidden" name="human_verified" id="human_verified" value="{{ old('human_verified') ? '1' : '' }}" />
+            <div class="turnstile-wrap">
+              <div class="cf-turnstile"
+                   data-sitekey="{{ config('services.turnstile.site_key') }}"
+                   data-theme="light"
+                   data-callback="onTurnstileSuccess"
+                   data-expired-callback="onTurnstileExpired"></div>
+            </div>
+          @else
+            <div class="human-verify-box @error('human_verified') has-error @enderror @error('human_check') has-error @enderror" id="humanVerifyBox" onclick="if(event.target.tagName !== 'INPUT') { const cb = document.getElementById('human_verified'); cb.checked = !cb.checked; cb.dispatchEvent(new Event('change')); }">
+              <div class="human-verify-left">
+                <input type="checkbox" id="human_verified" name="human_verified" value="1" required onchange="onHumanCheckboxChange(this)" />
+                <label for="human_verified" class="human-verify-label" onclick="event.stopPropagation()">No soy un robot</label>
+              </div>
+              <div class="human-verify-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                  <path d="M9 12l2 2 4-4"/>
+                </svg>
+                <span>Verificación humana</span>
+              </div>
+            </div>
+          @endif
+          @error('human_verified')
+            <span class="error-msg" style="margin-top: -8px; margin-bottom: 10px; display: block;">{{ $message }}</span>
+          @enderror
+          @error('human_check')
+            <span class="error-msg" style="margin-top: -8px; margin-bottom: 10px; display: block;">{{ $message }}</span>
           @enderror
 
           <button class="btn-primary" type="submit">
@@ -769,8 +877,53 @@
 
   {{-- Google Identity Services SDK --}}
   <script src="https://accounts.google.com/gsi/client" async defer></script>
+  @if(config('services.turnstile.site_key'))
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  @endif
 
   <script>
+    const vtProofToken = '{{ isset($formToken) ? substr(hash_hmac("sha256", substr($formToken, -16), csrf_token()), 0, 16) : "" }}';
+
+    function unlockHumanProof() {
+      const hpInput = document.getElementById('_vt_hp');
+      if (hpInput && vtProofToken) {
+        hpInput.value = vtProofToken;
+      }
+    }
+
+    function onHumanCheckboxChange(cb) {
+      const box = document.getElementById('humanVerifyBox');
+      if (cb.checked) {
+        unlockHumanProof();
+        if (box) {
+          box.classList.add('is-verified');
+          box.classList.remove('has-error');
+        }
+      } else {
+        if (box) box.classList.remove('is-verified');
+      }
+    }
+
+    function onTurnstileSuccess(token) {
+      unlockHumanProof();
+      const hv = document.getElementById('human_verified');
+      if (hv) hv.value = '1';
+    }
+
+    function onTurnstileExpired() {
+      const hv = document.getElementById('human_verified');
+      if (hv) hv.value = '';
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      const regForm = document.getElementById('emailRegisterForm');
+      if (regForm) {
+        ['focusin', 'keydown', 'pointerdown', 'touchstart'].forEach(function(evt) {
+          regForm.addEventListener(evt, unlockHumanProof, { once: true, passive: true });
+        });
+      }
+    });
+
     function togglePw(inputId, iconId) {
       const input = document.getElementById(inputId);
       const icon  = document.getElementById(iconId);

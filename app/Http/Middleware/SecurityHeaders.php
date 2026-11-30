@@ -43,13 +43,13 @@ class SecurityHeaders
         //   Media   : Giphy GIFs (served from *.giphy.com CDN)
         $csp = implode('; ', [
             "default-src 'self'",
-            "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://maps.googleapis.com https://code.jquery.com https://cdn.jsdelivr.net https://accounts.google.com https://cdn.paddle.com https://buy.paddle.com https://*.paddle.com https://public.profitwell.com https://static.cloudflareinsights.com",
+            "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://maps.googleapis.com https://code.jquery.com https://cdn.jsdelivr.net https://accounts.google.com https://cdn.paddle.com https://buy.paddle.com https://*.paddle.com https://public.profitwell.com https://static.cloudflareinsights.com https://challenges.cloudflare.com",
             "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://cdn.paddle.com https://*.paddle.com",
             "font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com",
             "img-src 'self' data: blob: https:",
-            "connect-src 'self' https://accounts.google.com https://maps.googleapis.com https://api.unsplash.com https://api.giphy.com https://nominatim.openstreetmap.org https://photon.komoot.io https://*.basemaps.cartocdn.com https://server.arcgisonline.com https://*.paddle.com https://sandbox-api.paddle.com https://buy.paddle.com https://api.paddle.com https://cloudflareinsights.com",
-            "frame-src 'self' https://accounts.google.com https://*.paddle.com https://buy.paddle.com https://sandbox-buy.paddle.com",
-            "child-src 'self' https://*.paddle.com https://buy.paddle.com https://sandbox-buy.paddle.com",
+            "connect-src 'self' https://accounts.google.com https://maps.googleapis.com https://api.unsplash.com https://api.giphy.com https://nominatim.openstreetmap.org https://photon.komoot.io https://*.basemaps.cartocdn.com https://server.arcgisonline.com https://*.paddle.com https://sandbox-api.paddle.com https://buy.paddle.com https://api.paddle.com https://cloudflareinsights.com https://challenges.cloudflare.com",
+            "frame-src 'self' https://accounts.google.com https://*.paddle.com https://buy.paddle.com https://sandbox-buy.paddle.com https://challenges.cloudflare.com",
+            "child-src 'self' https://*.paddle.com https://buy.paddle.com https://sandbox-buy.paddle.com https://challenges.cloudflare.com",
             "media-src 'self' https://*.giphy.com",
             "object-src 'none'",
             "base-uri 'self'",
