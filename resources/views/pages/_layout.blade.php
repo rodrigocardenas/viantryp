@@ -22,6 +22,7 @@
 </script>
 <title>@yield('title') | Viantryp</title>
 <meta name="description" content="@yield('meta_description', 'Viantryp — La plataforma que transforma itinerarios de viaje en experiencias digitales.')">
+<link rel="canonical" href="{{ url()->current() }}">
 <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=Barlow+Condensed:wght@700;800;900&family=Barlow:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">

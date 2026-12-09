@@ -74,8 +74,8 @@ Route::get('/reembolsos', fn() => redirect()->to('/terminos-de-uso#cancelacion',
 Route::get('/refunds', fn() => redirect()->to('/terminos-de-uso#cancelacion', 301));
 Route::get('/refund-policy', fn() => redirect()->to('/terminos-de-uso#cancelacion', 301));
 
-Route::get('/planes', fn() => redirect()->to('/#planes', 301))->name('pricing');
-Route::get('/pricing', fn() => redirect()->to('/#planes', 301));
+Route::get('/planes', fn() => redirect()->to('/#precios', 301))->name('pricing');
+Route::get('/pricing', fn() => redirect()->to('/#precios', 301));
 
 Route::get('/rgpd', fn() => view('pages.gdpr'))->name('gdpr');
 Route::get('/seguridad', fn() => view('pages.security'))->name('security');

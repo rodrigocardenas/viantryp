@@ -8,6 +8,17 @@
 
     RewriteEngine On
 
+    # Force non-www and HTTPS on production domain (single 301 hop, proxy/Cloudflare safe)
+    # Does not affect localhost/.test or already-canonical https://viantryp.com requests (mobile apps & APIs)
+    RewriteCond %{HTTP_HOST} ^www\.viantryp\.com$ [NC]
+    RewriteRule ^ https://viantryp.com%{REQUEST_URI} [L,R=301]
+
+    RewriteCond %{HTTP_HOST} ^viantryp\.com$ [NC]
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+    RewriteCond %{REQUEST_URI} !^/\.well-known/acme-challenge/ [NC]
+    RewriteRule ^ https://viantryp.com%{REQUEST_URI} [L,R=301]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

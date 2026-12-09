@@ -54,19 +54,65 @@
       display: none !important;
     }
   </style>
-  <title>Viantryp — Crea y Presenta Itinerarios de Viaje Interactivos</title>
-  <meta name="description" content="Diseña, gestiona y comparte propuestas e itinerarios de viaje interactivos con mapas, vuelos automáticos, hoteles y asistente de IA para viajeros y agencias.">
-  <link rel="canonical" href="{{ url('/') }}">
+  <title>Viantryp — Crea y Comparte Itinerarios de Viaje Interactivos</title>
+  <meta name="description" content="Diseña, organiza y comparte itinerarios de viaje interactivos con mapas, vuelos automáticos, hoteles y asistente de IA para viajeros y agencias.">
+  <link rel="canonical" href="https://viantryp.com/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Viantryp">
-  <meta property="og:title" content="Viantryp — Itinerarios de Viaje Interactivos para Agencias y Viajeros">
-  <meta property="og:description" content="Diseña, gestiona y comparte itinerarios de viaje profesionales en minutos con mapas interactivos, búsqueda de vuelos y asistente con IA.">
-  <meta property="og:url" content="{{ url('/') }}">
+  <meta property="og:title" content="Viantryp — Crea y Comparte Itinerarios de Viaje Interactivos">
+  <meta property="og:description" content="Diseña, organiza y comparte itinerarios de viaje interactivos en minutos con mapas, búsqueda de vuelos y asistente con IA.">
+  <meta property="og:url" content="https://viantryp.com/">
   <meta property="og:image" content="{{ asset('icons/icon-512x512.png') }}">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Viantryp — Crea y Presenta Itinerarios de Viaje Interactivos">
-  <meta name="twitter:description" content="La plataforma inteligente para planificar, diseñar y presentar itinerarios de viaje inolvidables.">
+  <meta name="twitter:title" content="Viantryp — Crea y Comparte Itinerarios de Viaje Interactivos">
+  <meta name="twitter:description" content="La plataforma inteligente para crear, organizar y compartir itinerarios de viaje interactivos.">
   <meta name="twitter:image" content="{{ asset('icons/icon-512x512.png') }}">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://viantryp.com/#organization",
+          "name": "Viantryp",
+          "url": "https://viantryp.com/",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://viantryp.com/icons/icon-512x512.png"
+          },
+          "sameAs": [
+            "https://www.linkedin.com/company/viantryp",
+            "https://www.instagram.com/viantryp",
+            "https://www.tiktok.com/@viantryp",
+            "https://www.facebook.com/viantryp"
+          ]
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://viantryp.com/#website",
+          "url": "https://viantryp.com/",
+          "name": "Viantryp",
+          "inLanguage": "es",
+          "publisher": {
+            "@id": "https://viantryp.com/#organization"
+          }
+        },
+        {
+          "@type": "SoftwareApplication",
+          "name": "Viantryp",
+          "applicationCategory": "TravelApplication",
+          "operatingSystem": "Web, iOS, Android",
+          "url": "https://viantryp.com/",
+          "description": "Plataforma para crear, organizar y compartir itinerarios de viaje interactivos con mapas, vuelos, hoteles y asistente de IA para viajeros y agencias.",
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+          }
+        }
+      ]
+    }
+  </script>
   <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
   {{-- Preload Onboarding Images for Instant Clean Rendering --}}
   <link rel="preload" as="image" href="{{ asset('images/onboarding/app1.png') }}" fetchpriority="high">
@@ -3168,8 +3214,8 @@
 
     <div class="hero-container">
       <div class="hero-text-side">
-        <h1 class="reveal-left d1">Crea, organiza y comparte tu <span class="cyan-highlight">viaje</span></h1>
-        <p class="reveal-left d2">Olvídate del caos de información y de perder tus reservas: Simple, agil y fácil. Todo tu viaje en un solo lugar</p>
+        <h1 class="reveal-left d1">Crea y comparte <span class="cyan-highlight">itinerarios de viaje</span> interactivos</h1>
+        <p class="reveal-left d2">Organiza vuelos, hoteles y reservas en un solo lugar. Simple, ágil y fácil para viajeros y agencias de viajes.</p>
         <div class="hero-actions reveal-left d3">
           @auth
             <a href="{{ route('trips.index') }}" class="btn-pill-primary">Ir a mis viajes →</a>
@@ -3404,21 +3450,21 @@
                             style="font-size: 9px; font-weight: 700; color: rgba(255, 255, 255, 0.65); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 2px;">
                             <i class="fa-regular fa-calendar-days" style="margin-right: 3px;"></i> FECHAS
                           </div>
-                          <strong style="font-size: 11px; font-weight: 700; color: #ffffff;">11 may → 17 may</strong>
+                          <span style="font-size: 11px; font-weight: 700; color: #ffffff;">11 may → 17 may</span>
                         </div>
                         <div class="stat" style="text-align: center; border-right: 1px solid rgba(255, 255, 255, 0.1);">
                           <div
                             style="font-size: 9px; font-weight: 700; color: rgba(255, 255, 255, 0.65); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 2px;">
                             <i class="fa-solid fa-user-group" style="margin-right: 3px;"></i> VIAJEROS
                           </div>
-                          <strong style="font-size: 11px; font-weight: 700; color: #ffffff;">2 personas</strong>
+                          <span style="font-size: 11px; font-weight: 700; color: #ffffff;">2 personas</span>
                         </div>
                         <div class="stat" style="text-align: center;">
                           <div
                             style="font-size: 9px; font-weight: 700; color: rgba(255, 255, 255, 0.65); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 2px;">
                             <i class="fa-solid fa-wallet" style="margin-right: 3px;"></i> TOTAL
                           </div>
-                          <strong style="font-size: 11px; font-weight: 700; color: #ffffff;">$7.581 USD</strong>
+                          <span style="font-size: 11px; font-weight: 700; color: #ffffff;">$7.581 USD</span>
                         </div>
                       </div>
                     </div>
@@ -6512,15 +6558,15 @@
           <div class="plan-savings" style="opacity: 0;">Ahorras 20% en plan anual</div>
           <div class="plan-sub" style="color: rgba(255, 255, 255, 0.7);">Todo para tus viajes sin límites:</div>
           <ul class="plan-features">
-            <li><i class="fas fa-check" style="color: #1EAACE;"></i> <strong>20 itinerarios activos</strong></li>
-            <li><i class="fas fa-check" style="color: #1EAACE;"></i> <strong>2 colaboradores de edición de
-                viaje</strong></li>
-            <li><i class="fas fa-check" style="color: #1EAACE;"></i> <strong>50 consultas en Google Places
-                activas</strong></li>
-            <li><i class="fas fa-check" style="color: #1EAACE;"></i> <strong>20 archivos adjuntos por
-                itinerario</strong></li>
+            <li><i class="fas fa-check" style="color: #1EAACE;"></i> <span style="font-weight: 700;">20 itinerarios activos</span></li>
+            <li><i class="fas fa-check" style="color: #1EAACE;"></i> <span style="font-weight: 700;">2 colaboradores de edición de
+                viaje</span></li>
+            <li><i class="fas fa-check" style="color: #1EAACE;"></i> <span style="font-weight: 700;">50 consultas en Google Places
+                activas</span></li>
+            <li><i class="fas fa-check" style="color: #1EAACE;"></i> <span style="font-weight: 700;">20 archivos adjuntos por
+                itinerario</span></li>
             <li><i class="fas fa-check" style="color: #1EAACE;"></i> Tryp IA (Asistente de Viantryp) Ilimitado</li>
-            <li><i class="fas fa-check" style="color: #1EAACE;"></i> <strong>Exportación de PDF</strong></li>
+            <li><i class="fas fa-check" style="color: #1EAACE;"></i> <span style="font-weight: 700;">Exportación de PDF</span></li>
           </ul>
           <a href="{{ route('plans.redirect') }}" class="plan-btn btn-pro"
             style="background: #1EAACE; border-color: #1EAACE; color: white;">Probar 30 días gratis</a>
@@ -6540,11 +6586,11 @@
           <div class="plan-savings" style="opacity: 0;">Ahorras 20% en plan anual</div>
           <div class="plan-sub">Todo lo del plan Viajero Pro, más:</div>
           <ul class="plan-features">
-            <li><i class="fas fa-check"></i> <strong>Itinerarios activos ilimitados</strong></li>
-            <li><i class="fas fa-check"></i> <strong>Colaboradores y editores ilimitados</strong></li>
-            <li><i class="fas fa-check"></i> <strong>Consultas en Google Places ilimitadas</strong></li>
-            <li><i class="fas fa-check"></i> <strong>Archivos adjuntos ilimitados</strong></li>
-            <li><i class="fas fa-check"></i> <strong>Marca Blanca: Logo propio de tu agencia en web y PDF</strong></li>
+            <li><i class="fas fa-check"></i> <span style="font-weight: 700;">Itinerarios activos ilimitados</span></li>
+            <li><i class="fas fa-check"></i> <span style="font-weight: 700;">Colaboradores y editores ilimitados</span></li>
+            <li><i class="fas fa-check"></i> <span style="font-weight: 700;">Consultas en Google Places ilimitadas</span></li>
+            <li><i class="fas fa-check"></i> <span style="font-weight: 700;">Archivos adjuntos ilimitados</span></li>
+            <li><i class="fas fa-check"></i> <span style="font-weight: 700;">Marca Blanca: Logo propio de tu agencia en web y PDF</span></li>
             <li><i class="fas fa-check"></i> Soporte prioritario dedicado</li>
           </ul>
           <a href="{{ route('plans.redirect') }}" class="plan-btn btn-outline">Probar 30 días gratis</a>
@@ -6661,6 +6707,20 @@
 
       <div class="footer-bottom">
         <div class="footer-copy">© 2026 Viantryp. Todos los derechos reservados.</div>
+        <div class="footer-social" aria-label="Redes sociales de Viantryp">
+          <a href="https://www.linkedin.com/company/viantryp" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn de Viantryp" title="LinkedIn">
+            <i class="fa-brands fa-linkedin-in" aria-hidden="true"></i>
+          </a>
+          <a href="https://www.instagram.com/viantryp" target="_blank" rel="noopener noreferrer" aria-label="Instagram de Viantryp" title="Instagram">
+            <i class="fa-brands fa-instagram" aria-hidden="true"></i>
+          </a>
+          <a href="https://www.tiktok.com/@viantryp" target="_blank" rel="noopener noreferrer" aria-label="TikTok de Viantryp" title="TikTok">
+            <i class="fa-brands fa-tiktok" aria-hidden="true"></i>
+          </a>
+          <a href="https://www.facebook.com/viantryp" target="_blank" rel="noopener noreferrer" aria-label="Facebook de Viantryp" title="Facebook">
+            <i class="fa-brands fa-facebook-f" aria-hidden="true"></i>
+          </a>
+        </div>
       </div>
     </div>
   </footer>
