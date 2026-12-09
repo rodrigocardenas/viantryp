@@ -67,6 +67,7 @@
   <meta name="twitter:title" content="Viantryp — Crea y Comparte Itinerarios de Viaje Interactivos">
   <meta name="twitter:description" content="La plataforma inteligente para crear, organizar y compartir itinerarios de viaje interactivos.">
   <meta name="twitter:image" content="{{ asset('icons/icon-512x512.png') }}">
+  @verbatim
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -113,6 +114,7 @@
       ]
     }
   </script>
+  @endverbatim
   <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
   {{-- Preload Onboarding Images for Instant Clean Rendering --}}
   <link rel="preload" as="image" href="{{ asset('images/onboarding/app1.png') }}" fetchpriority="high">
