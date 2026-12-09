@@ -4285,7 +4285,7 @@
             const modal = document.getElementById('proPreviewModal');
             const iframe = document.getElementById('proPreviewIframe');
             if (modal) modal.style.display = 'none';
-            if (iframe) iframe.src = 'about:blank';
+            if (iframe) iframe.srcdoc = '';
             document.body.style.overflow = '';
             if (_activeProPreviewBlobUrl) {
                 try { URL.revokeObjectURL(_activeProPreviewBlobUrl); } catch (e) {}
@@ -4328,20 +4328,19 @@
                     window.cartoApiKey = proState.cartoApiKey;
 
                     const previewHTML = buildPreviewHTML(proState);
-                    const blob = new Blob([previewHTML], { type: 'text/html' });
-                    if (_activeProPreviewBlobUrl) {
-                        try { URL.revokeObjectURL(_activeProPreviewBlobUrl); } catch (e) {}
-                    }
-                    const url = URL.createObjectURL(blob);
-                    _activeProPreviewBlobUrl = url;
-
                     const modal = document.getElementById('proPreviewModal');
                     const iframe = document.getElementById('proPreviewIframe');
                     if (modal && iframe) {
-                        iframe.src = url;
                         modal.style.display = 'flex';
+                        iframe.srcdoc = previewHTML;
                         document.body.style.overflow = 'hidden';
                     } else {
+                        const blob = new Blob([previewHTML], { type: 'text/html' });
+                        if (_activeProPreviewBlobUrl) {
+                            try { URL.revokeObjectURL(_activeProPreviewBlobUrl); } catch (e) {}
+                        }
+                        const url = URL.createObjectURL(blob);
+                        _activeProPreviewBlobUrl = url;
                         window.open(url, '_blank');
                     }
                 } else {
